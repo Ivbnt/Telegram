@@ -294,16 +294,16 @@ def scrape_leboncoin_simple():
 def send_alert(title, price, url):
     """Envoyer une alerte via Telegram"""
     try:
-        text = f"🔥 *BON PLAN DÉTECTÉ !*\n\n🎹 {title}\n💶 *{price}€*\n🔗 {url}"
+        text = f" *BON PLAN DÉTECTÉ !*\n\n {title}\n *{price}€*\n {url}"
         response = requests.get(
             f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
             params={"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"},
             timeout=10
         )
         if response.status_code == 200:
-            logger.info(f"✅ Alerte envoyée: {title} - {price}€")
+            logger.info(f" Alerte envoyée: {title} - {price}€")
         else:
-            logger.error(f"❌ Erreur Telegram: {response.text}")
+            logger.error(f" Erreur Telegram: {response.text}")
     except Exception as e:
         logger.error(f"Erreur alerte: {e}")
 
@@ -312,31 +312,31 @@ def send_alert(title, price, url):
 # ========================================
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    msg = "🤖 Bot Surveillance Vintage 🔥\n\n"
+    msg = " Bot Surveillance Vintage \n\n"
     if PUPPETEER_AVAILABLE:
-        msg += "✅ Puppeteer activé - Scraping avancé fonctionnel!\n\n"
+        msg += " Puppeteer activé - Scraping avancé fonctionnel!\n\n"
     else:
-        msg += "⚠️ Puppeteer non installé - Scraping limité\n\n"
+        msg += " Puppeteer non installé - Scraping limité\n\n"
     msg += "Je cherche: Préampli, Compressor, Synthé, Clavier vintage\nBudget max: 150€\n\n/help"
     await update.message.reply_text(msg)
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    msg = "📖 Aide\n\n"
+    msg = " Aide\n\n"
     if PUPPETEER_AVAILABLE:
-        msg += "✅ Puppeteer est installé - Le scraping fonctionne!\n\n"
+        msg += " Puppeteer est installé - Le scraping fonctionne!\n\n"
     else:
-        msg += "⚠️ Pour activer le scraping complètement:\n`pip install pyppeteer`\n\n"
+        msg += " Pour activer le scraping complètement:\n`pip install pyppeteer`\n\n"
     msg += "Je scanne LeBonCoin et eBay automatiquement."
     await update.message.reply_text(msg)
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    status_text = "✅ Bot actif\n\n"
+    status_text = " Bot actif\n\n"
     if PUPPETEER_AVAILABLE:
-        status_text += "🟢 Puppeteer: ACTIF\n"
-        status_text += "📊 Scraping: EN PLEINE CAPACITÉ"
+        status_text += " Puppeteer: ACTIF\n"
+        status_text += " Scraping: EN PLEINE CAPACITÉ"
     else:
-        status_text += "🔴 Puppeteer: NON INSTALLÉ\n"
-        status_text += "📊 Scraping: CAPACITÉ RÉDUITE"
+        status_text += " Puppeteer: NON INSTALLÉ\n"
+        status_text += " Scraping: CAPACITÉ RÉDUITE"
     await update.message.reply_text(status_text)
 
 # ========================================
@@ -347,13 +347,13 @@ async def scraper_loop():
     """Boucle de scraping continue"""
     sent_memory = set()
     
-    logger.info("🔍 Démarrage du scraper...")
+    logger.info(" Démarrage du scraper...")
     if not PUPPETEER_AVAILABLE:
-        logger.warning("⚠️ Puppeteer non disponible - Capacité réduite")
+        logger.warning(" Puppeteer non disponible - Capacité réduite")
     
     while True:
         try:
-            logger.info("🔍 Scan en cours...")
+            logger.info(" Scan en cours...")
             
             if PUPPETEER_AVAILABLE:
                 logger.info("Utilisant Puppeteer (navigateur automatisé)")
@@ -369,7 +369,7 @@ async def scraper_loop():
             all_results = leboncoin + ebay
             
             if all_results:
-                logger.info(f"📊 Total: {len(all_results)} annonces trouvées")
+                logger.info(f" Total: {len(all_results)} annonces trouvées")
             else:
                 logger.info("Aucune annonce trouvée ce scan")
             
@@ -382,7 +382,7 @@ async def scraper_loop():
             
             if len(sent_memory) > 10000:
                 sent_memory.clear()
-                logger.info("🗑️ Mémoire nettoyée")
+                logger.info(" Mémoire nettoyée")
             
             await asyncio.sleep(120)  # Scan toutes les 2 minutes
             
@@ -390,7 +390,7 @@ async def scraper_loop():
             logger.info("Scraper arrêté")
             break
         except Exception as e:
-            logger.error(f"❌ Erreur: {e}")
+            logger.error(f" Erreur: {e}")
             await asyncio.sleep(60)
 
 # ========================================
@@ -401,17 +401,17 @@ async def main():
     """Fonction principale"""
     
     if not BOT_TOKEN or BOT_TOKEN == "":
-        logger.error("❌ BOT_TOKEN manquant dans .env")
+        logger.error(" BOT_TOKEN manquant dans .env")
         return
     if CHAT_ID == 0:
-        logger.error("❌ CHAT_ID manquant dans .env")
+        logger.error(" CHAT_ID manquant dans .env")
         return
     
-    logger.info("✅ Configuration valide")
+    logger.info(" Configuration valide")
     if PUPPETEER_AVAILABLE:
-        logger.info("🟢 Puppeteer disponible - Scraping complet!")
+        logger.info(" Puppeteer disponible - Scraping complet!")
     else:
-        logger.info("⚠️ Puppeteer non installé - Installez avec: pip install pyppeteer")
+        logger.info(" Puppeteer non installé - Installez avec: pip install pyppeteer")
     
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
@@ -424,10 +424,10 @@ async def main():
         
         try:
             await app.updater.start_polling()
-            logger.info("🚀 Bot démarré!")
+            logger.info(" Bot démarré!")
             await asyncio.gather(scraper_task, return_exceptions=True)
         except KeyboardInterrupt:
-            logger.info("⏹️ Arrêt...")
+            logger.info(" Arrêt...")
         finally:
             scraper_task.cancel()
             await app.stop()
